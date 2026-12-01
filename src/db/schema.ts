@@ -94,6 +94,13 @@ export const listings = pgTable(
   (t) => [
     index("listings_town_published_idx").on(t.town, t.published),
     index("listings_host_idx").on(t.hostId),
+    check("listings_size_non_negative", sql`${t.sizeSquareMetres} >= 0`),
+    check("listings_monthly_price_non_negative", sql`${t.monthlyPriceKes} >= 0`),
+    check(
+      "listings_price_per_day_non_negative",
+      sql`${t.pricePerDayKes} IS NULL OR ${t.pricePerDayKes} >= 0`,
+    ),
+    check("listings_max_items_non_negative", sql`${t.maxItems} IS NULL OR ${t.maxItems} >= 0`),
   ],
 );
 
@@ -108,7 +115,10 @@ export const listingPhotos = pgTable(
     caption: text("caption").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
   },
-  (t) => [index("listing_photos_listing_idx").on(t.listingId)],
+  (t) => [
+    index("listing_photos_listing_idx").on(t.listingId),
+    check("listing_photos_sort_order_non_negative", sql`${t.sortOrder} >= 0`),
+  ],
 );
 
 export const bookings = pgTable(
@@ -135,6 +145,8 @@ export const bookings = pgTable(
     index("bookings_listing_idx").on(t.listingId, t.startsOn),
     index("bookings_renter_idx").on(t.renterId, t.startsOn),
     check("bookings_date_range", sql`${t.endsOn} IS NULL OR ${t.endsOn} >= ${t.startsOn}`),
+    check("bookings_monthly_price_non_negative", sql`${t.monthlyPriceKes} >= 0`),
+    check("bookings_deposit_non_negative", sql`${t.depositKes} >= 0`),
   ],
 );
 
@@ -174,7 +186,11 @@ export const payouts = pgTable(
     paidAt: timestamp("paid_at", { withTimezone: true }),
     ...timestamps,
   },
-  (t) => [index("payouts_host_idx").on(t.hostId, t.createdAt)],
+  (t) => [
+    index("payouts_host_idx").on(t.hostId, t.createdAt),
+    check("payouts_amount_non_negative", sql`${t.amountKes} >= 0`),
+    check("payouts_fee_non_negative", sql`${t.feeKes} >= 0`),
+  ],
 );
 
 export const reviews = pgTable(
