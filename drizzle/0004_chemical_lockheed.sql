@@ -1,0 +1,9 @@
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_monthly_price_non_negative" CHECK ("bookings"."monthly_price_kes" >= 0);--> statement-breakpoint
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_deposit_non_negative" CHECK ("bookings"."deposit_kes" >= 0);--> statement-breakpoint
+ALTER TABLE "listing_photos" ADD CONSTRAINT "listing_photos_sort_order_non_negative" CHECK ("listing_photos"."sort_order" >= 0);--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_size_non_negative" CHECK ("listings"."size_square_metres" >= 0);--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_monthly_price_non_negative" CHECK ("listings"."monthly_price_kes" >= 0);--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_price_per_day_non_negative" CHECK ("listings"."price_per_day_kes" IS NULL OR "listings"."price_per_day_kes" >= 0);--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_max_items_non_negative" CHECK ("listings"."max_items" IS NULL OR "listings"."max_items" >= 0);--> statement-breakpoint
+ALTER TABLE "payouts" ADD CONSTRAINT "payouts_amount_non_negative" CHECK ("payouts"."amount_kes" >= 0);--> statement-breakpoint
+ALTER TABLE "payouts" ADD CONSTRAINT "payouts_fee_non_negative" CHECK ("payouts"."fee_kes" >= 0);
