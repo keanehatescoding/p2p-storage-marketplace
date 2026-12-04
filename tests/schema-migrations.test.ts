@@ -18,14 +18,27 @@ function schemaCheckNames(): string[] {
 }
 
 function migrationCheckNames(): string[] {
-  return readdirSync(drizzleDir)
+  // Migrations run in filename order (drizzle prefixes them 0000_, 0001_, ...).
+  // Replay ADD/DROP operations in that order so a constraint dropped by a later
+  // migration is not reported as still active. Only the final state matters;
+  // applied migration history is never rewritten.
+  const files = readdirSync(drizzleDir)
     .filter((file) => file.endsWith(".sql"))
-    .flatMap((file) => {
-      const sql = readFileSync(join(drizzleDir, file), "utf8");
-      return [...sql.matchAll(/ADD CONSTRAINT\s+"([^"]+)"\s+CHECK/g)].map(
-        (match) => match[1],
-      );
-    });
+    .sort();
+  const active = new Set<string>();
+  const operation =
+    /ADD CONSTRAINT\s+"([^"]+)"\s+CHECK|DROP CONSTRAINT\s+(?:IF EXISTS\s+)?"([^"]+)"/gi;
+  for (const file of files) {
+    const sql = readFileSync(join(drizzleDir, file), "utf8");
+    for (const match of sql.matchAll(operation)) {
+      if (match[1]) {
+        active.add(match[1]);
+      } else if (match[2]) {
+        active.delete(match[2]);
+      }
+    }
+  }
+  return [...active];
 }
 
 describe("schema and migrations agree on CHECK constraints", () => {
@@ -41,7 +54,9 @@ describe("schema and migrations agree on CHECK constraints", () => {
 
   it("has no CHECK constraint in migrations that the schema does not declare", () => {
     const declared = new Set(schemaCheckNames());
-    const orphaned = migrationCheckNames().filter((name) => !declared.has(name));
+    const orphaned = migrationCheckNames().filter(
+      (name) => !declared.has(name),
+    );
     expect(orphaned).toEqual([]);
   });
 });
