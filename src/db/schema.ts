@@ -190,6 +190,9 @@ export const payouts = pgTable(
     index("payouts_host_idx").on(t.hostId, t.createdAt),
     check("payouts_amount_non_negative", sql`${t.amountKes} >= 0`),
     check("payouts_fee_non_negative", sql`${t.feeKes} >= 0`),
+    // The fee is the platform's commission taken out of the payout amount,
+    // so it can never exceed that amount (the host's net would go negative).
+    check("payouts_fee_not_exceed_amount", sql`${t.feeKes} <= ${t.amountKes}`),
   ],
 );
 
