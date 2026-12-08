@@ -7,4 +7,6 @@
 -- Audit what will be changed on a deployment with existing data:
 --   SELECT id, amount_kes, fee_kes FROM payouts WHERE fee_kes > amount_kes;
 UPDATE "payouts" SET "fee_kes" = "amount_kes" WHERE "fee_kes" > "amount_kes";--> statement-breakpoint
-ALTER TABLE "payouts" ADD CONSTRAINT "payouts_fee_not_exceed_amount" CHECK ("payouts"."fee_kes" <= "payouts"."amount_kes");
+-- NOT VALID avoids holding ACCESS EXCLUSIVE while scanning existing rows;
+-- 0006 validates it in a separate transaction.
+ALTER TABLE "payouts" ADD CONSTRAINT "payouts_fee_not_exceed_amount" CHECK ("payouts"."fee_kes" <= "payouts"."amount_kes") NOT VALID;

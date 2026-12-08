@@ -43,6 +43,13 @@
       "when": 1796682157782,
       "tag": "0005_youthful_shocker",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796682157783,
+      "tag": "0006_validate_payouts_fee_not_exceed_amount",
+      "breakpoints": true
     }
   ]
 }
