@@ -65,7 +65,12 @@ export const sessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("sessions_user_idx").on(t.userId)],
+  (t) => [
+    index("sessions_user_idx").on(t.userId),
+    // A session that expires at or before it was created can never be valid;
+    // that is always a bug (e.g. a negative TTL), never a usable credential.
+    check("sessions_expires_after_created", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
 );
 
 export const listings = pgTable(
