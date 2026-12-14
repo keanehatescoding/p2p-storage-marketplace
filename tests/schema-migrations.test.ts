@@ -60,3 +60,34 @@ describe("schema and migrations agree on CHECK constraints", () => {
     expect(orphaned).toEqual([]);
   });
 });
+
+describe("sessions expiry migration ordering", () => {
+  // The NOT VALID constraint must be installed (and committed by the
+  // per-migration runner) before born-expired rows are deleted, and the
+  // deletion must precede validation: a cleanup-first order lets a
+  // concurrent writer slip a violating row in before the constraint exists.
+  it("adds the constraint before deleting violating rows, then validates", () => {
+    const files = readdirSync(drizzleDir)
+      .filter((file) => file.endsWith(".sql"))
+      .sort();
+    const sql = files
+      .map((file) => readFileSync(join(drizzleDir, file), "utf8"))
+      .join("\n");
+    const add = sql.indexOf('ADD CONSTRAINT "sessions_expires_after_created"');
+    const del = sql.indexOf('DELETE FROM "sessions" WHERE "expires_at" <= "created_at"');
+    const validate = sql.indexOf('VALIDATE CONSTRAINT "sessions_expires_after_created"');
+    expect(add).toBeGreaterThanOrEqual(0);
+    expect(add).toBeLessThan(del);
+    expect(del).toBeLessThan(validate);
+  });
+
+  it("runs each migration in its own transaction", () => {
+    // scripts/migrate.ts must not use Drizzle's migrate(), which batches all
+    // pending migrations into one transaction and would hold ACCESS
+    // EXCLUSIVE across the VALIDATE scan in 0008.
+    const script = readFileSync(join(repoRoot, "scripts/migrate.ts"), "utf8");
+    expect(script).not.toMatch(/from "drizzle-orm\/node-postgres\/migrator"/);
+    expect(script).toContain('"BEGIN"');
+    expect(script).toContain('"COMMIT"');
+  });
+});

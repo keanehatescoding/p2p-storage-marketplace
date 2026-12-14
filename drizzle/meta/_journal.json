@@ -50,6 +50,20 @@
       "when": 1796682157783,
       "tag": "0006_validate_payouts_fee_not_exceed_amount",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797201256378,
+      "tag": "0007_jittery_doctor_spectrum",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797201256379,
+      "tag": "0008_validate_sessions_expires_after_created",
+      "breakpoints": true
     }
   ]
 }
