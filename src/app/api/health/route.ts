@@ -22,8 +22,10 @@ function withDeadline<T>(promise: Promise<T>): Promise<T> {
 
 export async function GET() {
   let client: PoolClient | undefined;
+  let connectPromise: Promise<PoolClient> | undefined;
   try {
-    client = await pool.connect();
+    connectPromise = pool.connect();
+    client = await withDeadline(connectPromise);
     // connectionTimeoutMillis covers connection setup; the statement timeout
     // covers execution on this checked-out session. Neither leaks because the
     // client is discarded in finally.
@@ -31,6 +33,11 @@ export async function GET() {
     await withDeadline(client.query("select 1"));
     return Response.json({ ok: true });
   } catch (err) {
+    // If the connection arrives after our deadline, discard it so it does not
+    // leak out of the pool.
+    if (!client && connectPromise) {
+      void connectPromise.then((c) => c.release(true)).catch(() => undefined);
+    }
     // Log the cause but keep the response minimal: the platform only needs to
     // know whether the database answered.
     console.error("Health check failed: the database didn't answer", err);
