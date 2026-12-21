@@ -40,6 +40,14 @@ untouched and no invalid value is silently rewritten; audit the rows with
 `SELECT id, rating FROM reviews WHERE rating NOT BETWEEN 1 AND 5;` before
 applying it to a database with existing data.
 
+Migration `0009_bookings_no_overlap` installs the `btree_gist` extension and an
+exclusion constraint so no two `accepted`/`active` bookings of one listing can
+overlap in date range (an open-ended booking blocks every later one). It
+cannot be added `NOT VALID`, and overlapping committed bookings are a real
+conflict between two renters, so the migration fails rather than guessing
+which to cancel. Run the audit query in that migration and resolve any rows by
+hand before deploying it to a database with existing bookings.
+
 What is here:
 - `src/db/schema.ts` — Drizzle Postgres schema specific to this domain
 - `src/db/index.ts` — pooled `pg` + Drizzle client

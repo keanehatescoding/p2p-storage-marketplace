@@ -152,6 +152,10 @@ export const bookings = pgTable(
     check("bookings_date_range", sql`${t.endsOn} IS NULL OR ${t.endsOn} >= ${t.startsOn}`),
     check("bookings_monthly_price_non_negative", sql`${t.monthlyPriceKes} >= 0`),
     check("bookings_deposit_non_negative", sql`${t.depositKes} >= 0`),
+    // Drizzle cannot declare EXCLUDE constraints, so
+    // "bookings_no_overlapping_commitments" lives only in
+    // drizzle/0009_bookings_no_overlap.sql: no two accepted/active bookings
+    // of one listing may overlap in date range.
   ],
 );
 
@@ -198,6 +202,9 @@ export const payouts = pgTable(
     // The fee is the platform's commission taken out of the payout amount,
     // so it can never exceed that amount (the host's net would go negative).
     check("payouts_fee_not_exceed_amount", sql`${t.feeKes} <= ${t.amountKes}`),
+    // A payout marked paid must record when the money went out, or it cannot
+    // be reconciled against the M-Pesa statement or shown to the host.
+    check("payouts_paid_has_paid_at", sql`${t.status} <> 'paid' OR ${t.paidAt} IS NOT NULL`),
   ],
 );
 

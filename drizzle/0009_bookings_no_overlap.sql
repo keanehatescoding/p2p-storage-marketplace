@@ -1,0 +1,33 @@
+-- A space can only be committed to one renter at a time. Without this, two
+-- bookings for the same listing could both be "accepted"/"active" over
+-- overlapping dates (including an open-ended month-to-month booking, whose
+-- ends_on is NULL, and any later booking), i.e. the host double-books the
+-- space and two renters pay for it.
+--
+-- Only committed bookings are constrained: several "requested" bookings may
+-- compete for the same dates until the host accepts one, after which
+-- accepting a conflicting request fails. Declined, cancelled and ended
+-- bookings release the space.
+--
+-- The range is inclusive on both ends ('[]'), matching bookings_date_range,
+-- which allows ends_on = starts_on for a single-day booking. A NULL ends_on
+-- yields an unbounded range, so an open-ended booking blocks every later
+-- committed booking until it is ended or cancelled.
+--
+-- btree_gist provides the GiST equality operator for listing_id (uuid). It is
+-- a trusted extension (PostgreSQL 13+), so the database owner can install it.
+--
+-- Exclusion constraints cannot be added NOT VALID, so this scans existing
+-- bookings while holding the lock. Overlapping committed bookings already in
+-- the table are a real conflict between two renters that no automatic rule
+-- can resolve, so the migration fails rather than silently cancelling one.
+-- Audit (and resolve by hand) before deploying to a database with data:
+--   SELECT a.id, b.id, a.listing_id
+--   FROM bookings a JOIN bookings b
+--     ON a.listing_id = b.listing_id AND a.id < b.id
+--   WHERE a.status IN ('accepted', 'active')
+--     AND b.status IN ('accepted', 'active')
+--     AND daterange(a.starts_on, a.ends_on, '[]')
+--      && daterange(b.starts_on, b.ends_on, '[]');
+CREATE EXTENSION IF NOT EXISTS btree_gist;--> statement-breakpoint
+ALTER TABLE "bookings" ADD CONSTRAINT "bookings_no_overlapping_commitments" EXCLUDE USING gist ("listing_id" WITH =, daterange("starts_on", "ends_on", '[]') WITH &&) WHERE ("status" IN ('accepted', 'active'));

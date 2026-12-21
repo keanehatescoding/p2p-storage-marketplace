@@ -91,3 +91,57 @@ describe("sessions expiry migration ordering", () => {
     expect(script).toContain('"COMMIT"');
   });
 });
+
+function allMigrationSql(): string {
+  return readdirSync(drizzleDir)
+    .filter((file) => file.endsWith(".sql"))
+    .sort()
+    .map((file) => readFileSync(join(drizzleDir, file), "utf8"))
+    .join("\n");
+}
+
+describe("bookings double-booking guard", () => {
+  // Drizzle cannot declare EXCLUDE constraints, so the drift guard above
+  // cannot see this one; assert it is installed by a migration directly.
+  const sql = allMigrationSql();
+  const exclude = sql.match(
+    /ADD CONSTRAINT "bookings_no_overlapping_commitments" EXCLUDE USING gist \(([^;]+)\)\s*WHERE \(([^;]+)\);/,
+  );
+
+  it("installs btree_gist before the exclusion constraint", () => {
+    const ext = sql.indexOf("CREATE EXTENSION IF NOT EXISTS btree_gist");
+    expect(ext).toBeGreaterThanOrEqual(0);
+    expect(exclude).not.toBeNull();
+    expect(ext).toBeLessThan(sql.indexOf(exclude![0]));
+  });
+
+  it("excludes overlapping inclusive date ranges on the same listing", () => {
+    expect(exclude![1]).toContain('"listing_id" WITH =');
+    // '[]' matches bookings_date_range, which allows a single-day booking
+    // (ends_on = starts_on); a NULL ends_on is an unbounded range.
+    expect(exclude![1]).toContain(`daterange("starts_on", "ends_on", '[]') WITH &&`);
+  });
+
+  it("applies only to committed bookings", () => {
+    expect(exclude![2]).toBe(`"status" IN ('accepted', 'active')`);
+  });
+
+  it("is never dropped by a later migration", () => {
+    expect(sql).not.toMatch(/DROP CONSTRAINT\s+(?:IF EXISTS\s+)?"bookings_no_overlapping_commitments"/);
+  });
+});
+
+describe("payouts paid_at migration ordering", () => {
+  it("adds the constraint NOT VALID, backfills paid_at, then validates", () => {
+    const sql = allMigrationSql();
+    const add = sql.indexOf('ADD CONSTRAINT "payouts_paid_has_paid_at"');
+    const backfill = sql.indexOf(
+      `UPDATE "payouts" SET "paid_at" = "updated_at" WHERE "status" = 'paid' AND "paid_at" IS NULL`,
+    );
+    const validate = sql.indexOf('VALIDATE CONSTRAINT "payouts_paid_has_paid_at"');
+    expect(add).toBeGreaterThanOrEqual(0);
+    expect(sql.slice(add, sql.indexOf(";", add))).toContain("NOT VALID");
+    expect(add).toBeLessThan(backfill);
+    expect(backfill).toBeLessThan(validate);
+  });
+});
