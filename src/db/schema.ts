@@ -65,7 +65,12 @@ export const sessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("sessions_user_idx").on(t.userId)],
+  (t) => [
+    index("sessions_user_idx").on(t.userId),
+    // A session that expires at or before it was created can never be valid;
+    // that is always a bug (e.g. a negative TTL), never a usable credential.
+    check("sessions_expires_after_created", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
 );
 
 export const listings = pgTable(
@@ -190,6 +195,9 @@ export const payouts = pgTable(
     index("payouts_host_idx").on(t.hostId, t.createdAt),
     check("payouts_amount_non_negative", sql`${t.amountKes} >= 0`),
     check("payouts_fee_non_negative", sql`${t.feeKes} >= 0`),
+    // The fee is the platform's commission taken out of the payout amount,
+    // so it can never exceed that amount (the host's net would go negative).
+    check("payouts_fee_not_exceed_amount", sql`${t.feeKes} <= ${t.amountKes}`),
   ],
 );
 
