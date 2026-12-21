@@ -104,15 +104,18 @@ describe("bookings double-booking guard", () => {
   // Drizzle cannot declare EXCLUDE constraints, so the drift guard above
   // cannot see this one; assert it is installed by a migration directly.
   const sql = allMigrationSql();
-  const exclude = sql.match(
-    /ADD CONSTRAINT "bookings_no_overlapping_commitments" EXCLUDE USING gist \(([^;]+)\)\s*WHERE \(([^;]+)\);/,
+  // Match only executed SQL: a commented-out copy must not satisfy (or mask)
+  // the checks below. The migrations hold no "--" inside string literals.
+  const liveSql = sql.replace(/--[^\n]*/g, "");
+  const exclude = liveSql.match(
+    /ALTER TABLE "bookings"\s+ADD CONSTRAINT "bookings_no_overlapping_commitments" EXCLUDE USING gist \(([^;]+)\)\s*WHERE \(([^;]+)\);/,
   );
 
-  it("installs btree_gist before the exclusion constraint", () => {
-    const ext = sql.indexOf("CREATE EXTENSION IF NOT EXISTS btree_gist");
+  it("installs btree_gist before the exclusion constraint on bookings", () => {
+    const ext = liveSql.indexOf("CREATE EXTENSION IF NOT EXISTS btree_gist");
     expect(ext).toBeGreaterThanOrEqual(0);
     expect(exclude).not.toBeNull();
-    expect(ext).toBeLessThan(sql.indexOf(exclude![0]));
+    expect(ext).toBeLessThan(exclude!.index!);
   });
 
   it("excludes overlapping inclusive date ranges on the same listing", () => {
