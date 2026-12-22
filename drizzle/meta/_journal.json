@@ -64,6 +64,27 @@
       "when": 1797201256379,
       "tag": "0008_validate_sessions_expires_after_created",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797856232208,
+      "tag": "0009_bookings_no_overlap",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797856267289,
+      "tag": "0010_payouts_paid_has_paid_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797856273420,
+      "tag": "0011_validate_payouts_paid_has_paid_at",
+      "breakpoints": true
     }
   ]
 }
