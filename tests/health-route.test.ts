@@ -89,4 +89,20 @@ describe("GET /api/health", () => {
 
     expect(release).toHaveBeenCalledWith(true);
   });
+
+  it("returns 503 and discards the client when a query never resolves", async () => {
+    vi.useFakeTimers();
+    const release = vi.fn();
+    const query = vi.fn().mockReturnValue(new Promise(() => {}));
+    connect.mockResolvedValue({ query, release });
+
+    const { GET } = await import("../src/app/api/health/route");
+    const responsePromise = GET();
+    await vi.advanceTimersByTimeAsync(5_000);
+    const response = await responsePromise;
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ ok: false });
+    expect(release).toHaveBeenCalledWith(true);
+  });
 });
