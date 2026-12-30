@@ -1,6 +1,6 @@
 {
-  "id": "1d0ba2d5-c341-44e0-ba18-e464b9bd2324",
-  "prevId": "b7e3a1c9-4d2f-4a8b-9c1e-5f6a7b8c9d0e",
+  "id": "c4e8a2f0-5b3d-4c91-8e7a-2d6f9b1c3a5e",
+  "prevId": "1d0ba2d5-c341-44e0-ba18-e464b9bd2324",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -278,6 +278,74 @@
           "value": "\"inspections\".\"kind\" in ('move_in', 'move_out')"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.inspections_invalid_kind_archive": {
+      "name": "inspections_invalid_kind_archive",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "booking_id": {
+          "name": "booking_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "performed_at": {
+          "name": "performed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photos": {
+          "name": "photos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signed_by_host": {
+          "name": "signed_by_host",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signed_by_renter": {
+          "name": "signed_by_renter",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.listing_photos": {

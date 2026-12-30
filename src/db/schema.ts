@@ -176,6 +176,26 @@ export const inspections = pgTable(
   ],
 );
 
+// Rows whose kind falls outside the allowed values are archived here by
+// migration 0010 before the CHECK constraint is validated, so no existing
+// inspection evidence is silently lost.
+export const inspectionsInvalidKindArchive = pgTable(
+  "inspections_invalid_kind_archive",
+  {
+    id: uuid("id").primaryKey(),
+    bookingId: uuid("booking_id").notNull(),
+    kind: text("kind").notNull(),
+    performedAt: timestamp("performed_at", { withTimezone: true }).notNull(),
+    notes: text("notes").notNull(),
+    photos: text("photos").array().notNull(),
+    signedByHost: boolean("signed_by_host").notNull(),
+    signedByRenter: boolean("signed_by_renter").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+);
+
 export const payouts = pgTable(
   "payouts",
   {
