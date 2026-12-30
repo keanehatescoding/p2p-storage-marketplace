@@ -64,6 +64,20 @@
       "when": 1797201256379,
       "tag": "0008_validate_sessions_expires_after_created",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798603525663,
+      "tag": "0009_kind_kylun",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798603525664,
+      "tag": "0010_validate_inspections_kind_valid",
+      "breakpoints": true
     }
   ]
 }
