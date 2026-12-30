@@ -170,7 +170,10 @@ export const inspections = pgTable(
     signedByHost: boolean("signed_by_host").notNull().default(false),
     signedByRenter: boolean("signed_by_renter").notNull().default(false),
   },
-  (t) => [index("inspections_booking_idx").on(t.bookingId)],
+  (t) => [
+    index("inspections_booking_idx").on(t.bookingId),
+    check("inspections_kind_valid", sql`${t.kind} in ('move_in', 'move_out')`),
+  ],
 );
 
 export const payouts = pgTable(
