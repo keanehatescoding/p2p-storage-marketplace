@@ -68,22 +68,36 @@
     {
       "idx": 9,
       "version": "7",
-      "when": 1797856232208,
-      "tag": "0009_bookings_no_overlap",
+      "when": 1798603525663,
+      "tag": "0009_kind_kylun",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "7",
-      "when": 1797856267289,
-      "tag": "0010_payouts_paid_has_paid_at",
+      "when": 1798603525664,
+      "tag": "0010_validate_inspections_kind_valid",
       "breakpoints": true
     },
     {
       "idx": 11,
       "version": "7",
-      "when": 1797856273420,
-      "tag": "0011_validate_payouts_paid_has_paid_at",
+      "when": 1798835903881,
+      "tag": "0011_bookings_no_overlap",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798835904489,
+      "tag": "0012_payouts_paid_has_paid_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798835905071,
+      "tag": "0013_validate_payouts_paid_has_paid_at",
       "breakpoints": true
     }
   ]

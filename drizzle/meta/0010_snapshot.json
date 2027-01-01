@@ -1,6 +1,6 @@
 {
-  "id": "12e63163-f78d-46d2-8527-2d109b3ad8ae",
-  "prevId": "b399d762-a5e4-45d0-9d39-1ead8cfa8442",
+  "id": "c4e8a2f0-5b3d-4c91-8e7a-2d6f9b1c3a5e",
+  "prevId": "1d0ba2d5-c341-44e0-ba18-e464b9bd2324",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -269,6 +269,79 @@
           "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "inspections_kind_valid": {
+          "name": "inspections_kind_valid",
+          "value": "\"inspections\".\"kind\" in ('move_in', 'move_out')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.inspections_invalid_kind_archive": {
+      "name": "inspections_invalid_kind_archive",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "booking_id": {
+          "name": "booking_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "performed_at": {
+          "name": "performed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photos": {
+          "name": "photos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signed_by_host": {
+          "name": "signed_by_host",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signed_by_renter": {
+          "name": "signed_by_renter",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -691,10 +764,6 @@
         "payouts_fee_not_exceed_amount": {
           "name": "payouts_fee_not_exceed_amount",
           "value": "\"payouts\".\"fee_kes\" <= \"payouts\".\"amount_kes\""
-        },
-        "payouts_paid_has_paid_at": {
-          "name": "payouts_paid_has_paid_at",
-          "value": "\"payouts\".\"status\" <> 'paid' OR \"payouts\".\"paid_at\" IS NOT NULL"
         }
       },
       "isRLSEnabled": false

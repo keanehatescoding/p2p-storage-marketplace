@@ -1,4 +1,4 @@
--- Separate transaction from 0010 so the ACCESS EXCLUSIVE lock taken while
+-- Separate transaction from 0012 so the ACCESS EXCLUSIVE lock taken while
 -- adding the constraint is released before this validation scan.
 --
 -- Backfill paid payouts that never recorded paid_at. The row is a real
